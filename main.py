@@ -26,6 +26,15 @@ from ingestion_layer import start_ingestion_service
 # 3. The preprocessing layer: consumes from the queue, cleans data, and yields it.
 from preprocessing import get_preprocessed_stream
 
+# 4. Risk scoring engine: calculates MEWS score for clinical risk assessment.
+from risk_engine import calculate_mews
+
+# 5. Anomaly detection engine: detects unusual vital patterns using Isolation Forest.
+from anomaly_engine import detect_anomaly
+
+# 6. Trend analysis engine: tracks vital sign trends over time.
+from trend_engine import analyze_trend
+
 # --- Configuration ---
 
 logging.basicConfig(
@@ -65,7 +74,16 @@ async def main():
     try:
         async for processed_data in get_preprocessed_stream():
             # The final, cleaned data is now ready for use.
-            # For this MVP, we just print it to the console.
+            # Attach MEWS risk assessment before output.
+            processed_data["risk_assessment"] = calculate_mews(processed_data)
+            
+            # Attach anomaly detection after MEWS scoring.
+            processed_data["anomaly_detection"] = detect_anomaly(processed_data)
+            
+            # Attach trend analysis after anomaly detection.
+            processed_data["trend_analysis"] = analyze_trend(processed_data)
+            
+            # Print the enriched record with all analyses.
             print(f"[PIPELINE OUTPUT] Preprocessed Vitals: {processed_data}")
             
             message_count += 1
