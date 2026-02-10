@@ -35,6 +35,12 @@ from anomaly_engine import detect_anomaly
 # 6. Trend analysis engine: tracks vital sign trends over time.
 from trend_engine import analyze_trend
 
+# 7. Alert prioritization engine: generates prioritized clinical alerts.
+from alert_engine import generate_alert
+
+# 8. Explainability engine: generates human-readable clinical reasoning.
+from explainability_engine import generate_explanation
+
 # --- Configuration ---
 
 logging.basicConfig(
@@ -82,6 +88,12 @@ async def main():
             
             # Attach trend analysis after anomaly detection.
             processed_data["trend_analysis"] = analyze_trend(processed_data)
+            
+            # Generate prioritized clinical alert based on all analyses.
+            processed_data["clinical_alert"] = generate_alert(processed_data)
+            
+            # Generate human-readable clinical explanation.
+            processed_data["ai_explanation"] = generate_explanation(processed_data)
             
             # Print the enriched record with all analyses.
             print(f"[PIPELINE OUTPUT] Preprocessed Vitals: {processed_data}")
