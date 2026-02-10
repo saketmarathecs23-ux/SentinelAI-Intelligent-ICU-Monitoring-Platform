@@ -242,3 +242,5 @@ MIT License
 - MEWS scoring based on NHS Early Warning Score guidelines
 - Isolation Forest algorithm from scikit-learn
 - UI inspired by modern clinical monitoring systems
+#   S e n t i n e l A I - I n t e l l i g e n t - I C U - M o n i t o r i n g - P l a t f o r m  
+ 
