@@ -21,6 +21,10 @@ from starlette.websockets import WebSocketDisconnect
 from config import API_HOST, API_PORT, DEFAULT_SCENARIO, SAMPLE_RATE_HZ
 from scenarios import SCENARIOS
 from simulator import VitalSimulator
+from risk_engine import calculate_mews
+from anomaly_engine import detect_anomaly
+from trend_engine import analyze_trend
+from alert_engine import generate_alert
 
 # --- Application Setup ---
 
@@ -68,8 +72,27 @@ async def list_scenarios():
 
 @app.get("/snapshot", summary="Get a Single Vitals Snapshot")
 async def get_snapshot():
-    """Generates and returns a single snapshot of the current vital signs."""
-    return simulator.generate_snapshot()
+    """Generates and returns a single snapshot of the current vital signs with full AI analysis."""
+    snapshot = simulator.generate_snapshot()
+    
+    # Add risk assessment
+    risk = calculate_mews(snapshot)
+    snapshot["risk_assessment"] = risk
+    
+    # Add anomaly detection
+    anomaly = detect_anomaly(snapshot)
+    snapshot["anomaly_detection"] = anomaly
+    
+    # Add trend analysis
+    trend = analyze_trend(snapshot)
+    snapshot["trend_analysis"] = trend
+    
+    # Generate alert (uses all analysis results)
+    alert = generate_alert(snapshot)
+    snapshot["clinical_alert"] = alert
+    snapshot["alert_level"] = alert["alert_level"]
+    
+    return snapshot
 
 @app.get("/stream", summary="Get a Timed Stream of Vitals")
 async def get_stream(duration: int = Query(10, ge=1, le=60)):
